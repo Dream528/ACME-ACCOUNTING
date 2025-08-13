@@ -14,12 +14,23 @@ export class ReportsController {
     };
   }
 
+  @Get('metrics')
+  metrics() {
+    return this.reportsService.getAllMetrics();
+  }
+
   @Post()
-  @HttpCode(201)
+  @HttpCode(202)
   generate() {
-    this.reportsService.accounts();
-    this.reportsService.yearly();
-    this.reportsService.fs();
-    return { message: 'finished' };
+    // Start processing in background - don't wait for completion
+    this.reportsService.accounts().catch(console.error);
+    this.reportsService.yearly().catch(console.error);
+    this.reportsService.fs().catch(console.error);
+    
+    return { 
+      message: 'Report generation started in background',
+      status: 'processing',
+      checkStatus: '/api/v1/reports'
+    };
   }
 }
